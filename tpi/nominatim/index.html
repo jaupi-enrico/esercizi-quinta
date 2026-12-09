@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>nominatim</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="barra">
+        <form id="form-ricerca" class="ricerca">
+          <button type="submit">Cerca</button>
+          <input type="text" id="barra-ricerca" placeholder="Cerca un luogo..." required>
+        </form>
+      </header>
+      <main class="contenuto">
+        <aside class="elenco">
+          <p id="conteggio"></p>
+          <ul id="lista-luoghi"></ul>
+        </aside>
+        <div id="map"></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

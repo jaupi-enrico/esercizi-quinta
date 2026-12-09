@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>terremoti</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="barra">
+        <form id="form-ricerca" class="ricerca">
+          <button type="submit">Cerca</button>
+          <input type="text" id="barra-ricerca" placeholder="Cerca per luogo...">
+        </form>
+      </header>
+      <main class="contenuto">
+        <aside class="elenco">
+          <ul id="lista-terremoti"></ul>
+        </aside>
+        <div id="map"></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
