@@ -1,0 +1,97 @@
+Inter-VLAN:
+interface gigabitEthernet 0/0
+{no shutdown}
+interface gigabitEthernet 0/0.10
+{encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0}
+interface gigabitEthernet 0/0.20
+{encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0}
+
+oppure con switchmultilayer
+interface vlan 10
+{ip address 192.168.10.1 255.255.255.0
+no shutdown}
+
+ACL: (vicino a destinazione)
+access-list 1 deny 192.168.1.1 0.0.0.0
+access-list 1 permit any
+interface FastEthernet1/0
+{ip access-group 1 out}
+
+ACL Estese: (vicino a sorgente)
+access-list 100 deny ip host 192.168.2.3 192.168.1.0 0.0.0.255
+access-list 100 permit ip any any
+interface FastEthernet1/0
+{ip access-group 100 in}
+
+oppure solo per un servizio
+
+access-list 100 permit tcp host 192.168.2.1 host 192.168.1.100 eq 80
+access-list 100 permit tcp 192.168.2.0 0.0.0.255 192.168.3.0 0.0.0.255
+access-list 100 deny ip any any (gia di default)
+interface FastEthernet1/0
+{ip access-group 100 in}
+
+
+DMZ:
+access-list 100 permit tcp any host 192.168.3.2 eq 80 //per il server
+interface FastEthernet1/0
+{ip access-group 100 in}
+
+access-list 100 permit tcp any eq 80 192.168.1.0 0.0.0.255 established //per la rete interna
+
+
+Errori comuni e comandi di verifica
+Ping tra PC della stessa VLAN fallisce -> porta in VLAN sbagliata o trunk senza la VLAN -> show vlan brief, show interfaces trunk
+Router-on-a-stick non instrada -> porta switch verso router in access, o dot1Q con numero errato -> show interfaces trunk, show running-config
+SVI sempre down -> VLAN inesistente o nessuna porta attiva in quella VLAN -> show ip interface brief
+Switch L3 non instrada -> manca ip routing -> show running-config | include ip routing
+Tutto bloccato dopo un'ACL -> manca il permit finale o il verso in/out è sbagliato -> show access-lists, show ip interface
+ACL che non filtra -> creata ma non applicata con ip access-group -> show ip interface
+Link a lungo arancione -> STP in convergenza (30-50 s) -> Fast Forward Time, show spanning-tree
+Verifiche di base da ricordare: 
+- show vlan brief,
+- show interfaces trunk,
+- show spanning-tree,
+- show ip route,
+- show ip interface brief,
+- show access-lists,
+- show running-config. 
+
+Correzioni
+Comandi per sistemare / resettare
+ACL:
+no access-list 100                          //cancella TUTTA l'ACL 100
+interface FastEthernet1/0
+{no ip access-group 100 in}                 //la stacca dall'interfaccia (prima di cancellarla)
+ip access-list extended 100                 //togliere una sola riga
+{no 20}                                     //20 = numero di sequenza visto con show access-lists
+clear access-list counters                  //azzera i contatori dei match
+
+Interfacce:
+interface gigabitEthernet 0/1
+{no shutdown}                               //riaccende la porta
+default interface gigabitEthernet 0/1       //riporta la porta alla config di fabbrica
+no interface gigabitEthernet 0/0.10         //elimina una sottointerfaccia
+
+VLAN e trunk:
+no vlan 10                                  //cancella la VLAN
+interface fastEthernet 0/1
+{switchport mode access
+switchport access vlan 10}                  //rimette la porta nella VLAN giusta
+interface gigabitEthernet 0/1
+{switchport trunk encapsulation dot1q       //solo su switch L3 (es. 3560), prima del mode trunk
+switchport mode trunk
+switchport trunk allowed vlan add 20}       //aggiunge una VLAN al trunk senza togliere le altre
+//ATTENZIONE: "allowed vlan 20" senza "add" sostituisce la lista intera
+
+Switch multilayer:
+ip routing                                  //abilita l'instradamento
+interface gigabitEthernet 0/1
+{no switchport                              //trasforma la porta in porta L3 (routed)
+ip address 10.0.0.1 255.255.255.252}
+
+STP:
+interface fastEthernet 0/1
+{spanning-tree portfast}                    //solo porte verso PC: niente attesa di 30-50 s
